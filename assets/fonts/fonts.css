@@ -1,0 +1,4 @@
+@font-face{font-family:'Cormorant Garamond';font-style:normal;font-weight:300 700;font-display:swap;src:url('./cormorant.ttf') format('truetype')}
+@font-face{font-family:'Cormorant Garamond';font-style:italic;font-weight:300 700;font-display:swap;src:url('./cormorant-italic.ttf') format('truetype')}
+@font-face{font-family:Manrope;font-style:normal;font-weight:200 800;font-display:swap;src:url('./manrope.ttf') format('truetype')}
+@font-face{font-family:Caveat;font-style:normal;font-weight:400 700;font-display:swap;src:url('./caveat.ttf') format('truetype')}
