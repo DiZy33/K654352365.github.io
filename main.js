@@ -339,7 +339,7 @@ function initLogin() {
       $$('.fl', field).forEach(f => { f.style.animationDelay = ''; });
       field.classList.add('blow');
       $('.login-wrap').classList.remove('show');
-      setTimeout(() => { field.innerHTML = ''; startEnvelope(); }, 1150);
+      setTimeout(() => { if (currentScreen !== 'login') return; field.innerHTML = ''; startEnvelope(); }, 1150);
     } else {
       err.textContent = CONFIG.wrongAnswers[tries % CONFIG.wrongAnswers.length];
       err.classList.add('show');
@@ -1275,11 +1275,17 @@ $('#replay-btn').addEventListener('click', () => { store.clear(); location.reloa
 /* =====================================================================
    МУЗЫКА (кнопка исчезает, если файла нет)
    ===================================================================== */
+let legacyMusic = null;
 function initMusic() {
   const btn = $('#music-btn');
   const audio = new Audio();
   audio.loop = true; audio.volume = 0; audio.preload = 'auto';
   let ok = false, on = false;
+  let suspended = false;
+  legacyMusic = {
+    pause() { suspended = true; audio.pause(); },
+    resume() { suspended = false; if (on && ok) audio.play().catch(() => {}); }
+  };
 
   const ready = () => { if (ok) return; ok = true; btn.classList.remove('is-hidden'); btn.classList.add('muted'); };
   audio.addEventListener('canplay', ready);
@@ -1289,6 +1295,7 @@ function initMusic() {
 
   const fade = to => {
     const step = () => {
+      if (suspended) return;
       audio.volume = clamp(audio.volume + (to > audio.volume ? .02 : -.02), 0, .45);
       if (Math.abs(audio.volume - to) > .02) requestAnimationFrame(step);
       else if (to === 0) audio.pause();
@@ -1337,12 +1344,27 @@ addEventListener('resize', () => {
 
   await preload();
 
-  if (store.get('unlocked')) {           // уже входила — сразу в меню
-    $('#screen-preload').classList.remove('is-active');
-    currentScreen = 'preload';
-    enterMain();
-  } else {
-    showScreen('login');
-    growField();
-  }
+  showScreen('login');
+  growField();
 })();
+
+// Only this small bridge knows about the legacy screen lifecycle.
+window.LegacySite = {
+  suspend() {
+    legacyMusic?.pause();
+    if (heartTimer) clearInterval(heartTimer);
+    if (currentScreen === 'muse') teardownMuse();
+    if (currentScreen === 'history') teardownHistory();
+    letterTypeCancel?.stop();
+    $$('.screen').forEach(s => { s.inert = true; s.classList.remove('is-active', 'is-leaving'); });
+    currentScreen = 'anniversary';
+  },
+  resume() {
+    $$('.screen').forEach(s => { s.inert = false; });
+    field.classList.remove('blow');
+    showScreen('login');
+    if (!field.children.length) growField();
+    $('.login-wrap').classList.add('show');
+    legacyMusic?.resume();
+  }
+};

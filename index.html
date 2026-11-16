@@ -6,10 +6,9 @@
 <meta name="theme-color" content="#fffaf7">
 <title>Для тебя</title>
 
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/fonts/fonts.css">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="anniversary/style.css">
 </head>
 <body>
 
@@ -46,6 +45,10 @@
 
 <!-- ============ ЭКРАН 1: ЦВЕТЫ + ПАРОЛЬ ============ -->
 <section id="screen-login" class="screen">
+  <button id="ann-update" class="ann-update" type="button" aria-label="Скачать обновление сайта">
+    <span class="ann-update-seal" aria-hidden="true">✦</span>
+    <span>Скачать обновление<small>у нашей истории есть продолжение</small></span>
+  </button>
   <div id="flower-field" aria-hidden="true"></div>
 
   <div class="login-wrap">
@@ -315,5 +318,21 @@
 </section>
 
 <script src="main.js"></script>
+<section id="anniversary" class="ann" hidden aria-label="Путешествие к полутора годам отношений">
+  <header class="ann-top">
+    <button id="ann-back" class="ann-link" type="button">‹ <span>Вернуться на старую версию</span></button>
+    <span class="ann-top-date">25 · 11 · 2026</span>
+    <button id="ann-sound" class="ann-sound" type="button" aria-label="Выключить звук" aria-pressed="true">♫</button>
+  </header>
+  <p id="ann-storage-notice" class="ann-notice" role="status" hidden>Прогресс сохранится только до закрытия страницы: хранилище браузера недоступно.</p>
+  <main id="ann-content"></main>
+  <dialog id="ann-dialog" class="ann-dialog" aria-labelledby="ann-dialog-title"></dialog>
+</section>
+<div id="ann-transition" class="ann-transition" hidden>
+  <div class="ann-portal-ring" aria-hidden="true">✦</div>
+  <p id="ann-loading-label" role="status">Открываем новую главу…</p>
+  <progress id="ann-loading" max="100" value="0" aria-label="Загрузка новой главы"></progress>
+</div>
+<script type="module" src="anniversary/app.mjs"></script>
 </body>
 </html>
