@@ -18,12 +18,12 @@ export const ANNIVERSARY_CONFIG = {
       hint:'Пизанский мастер XII века, известный также своими бронзовыми дверями.',
       explanation:'Бонанно Пизано — традиционная атрибуция первоначального проекта. Строительство башни началось в 1173 году и продолжалось при разных мастерах; вопрос авторства долго оставался предметом споров.',
       model:null},
-    {id:'guidoriccio',image:'assets/anniversary/art/guidoriccio.png',label:'История в красках',
+    {id:'guidoriccio',image:'assets/anniversary/art/guidoriccio.webp',label:'История в красках',
       question:'Как называется эта фреска?',
       answers:['Кондотьер Гвидориччо да Фольяно','Конный портрет Джона Хоквуда','Доброе правление и его плоды'],correct:0,
       hint:'В названии — имя сиенского военачальника. Его конь и плащ словно продолжают друг друга.',
       explanation:'«Гвидориччо да Фольяно при осаде Монтемасси» находится в Палаццо Пубблико в Сиене. Музей относит фреску к Симоне Мартини и датирует 1330 годом.',model:null},
-    {id:'rossetti',image:'assets/anniversary/art/annunciation.png',label:'Тишина перед чудом',
+    {id:'rossetti',image:'assets/anniversary/art/annunciation.webp',label:'Тишина перед чудом',
       question:'Выбери автора, название и век этой картины.',
       answers:['Сандро Боттичелли — «Благовещение» — XV век','Данте Габриэль Россетти — «Благовещение» — XIX век','Джон Эверетт Милле — «Благовещение» — XIX век'],correct:1,
       hint:'Автор — один из основателей Братства прерафаэлитов. Картина написана в 1849–1850 годах.',
@@ -34,21 +34,21 @@ export const ANNIVERSARY_CONFIG = {
       answers:['XII век','XV век','XIII век'],correct:2,
       hint:'Первый камень заложили в 1296 году. Вопрос именно о начале собора, а не о строительстве купола.',
       explanation:'1296 год — XIII век. Купол появился значительно позже и связан с Филиппо Брунеллески, поэтому начало строительства собора и создание купола — разные даты.',model:null},
-    {id:'masaccio',image:'assets/anniversary/art/pisa-polyptych.png',label:'Последний ключ',
+    {id:'masaccio',image:'assets/anniversary/art/pisa-polyptych.webp',label:'Последний ключ',
       question:'Кто создал Пизанский полиптих в 1426 году?',
       answers:['Мазаччо','Джотто','Фра Анджелико'],correct:0,
       hint:'Мастер раннего Возрождения, чьи фрески находятся в капелле Бранкаччи.',
       explanation:'Мазаччо написал полиптих для церкви Санта-Мария-дель-Кармине в Пизе в 1426 году. Его сохранившиеся части сегодня находятся в разных музеях.',model:null}
   ],
   memories:[
-    {id:'mirror',image:'assets/anniversary/memories/together-mirror.png',title:'Мы, без лишних слов',text:'Некоторые мгновения хочется сохранить поближе к сердцу. Это — одно из них.'},
-    {id:'cafe',image:'assets/anniversary/memories/together-cafe.png',title:'Самое любимое место',text:'Иногда оно не на карте. Иногда оно просто рядом с тобой.'},
-    {id:'stairs',image:'assets/anniversary/memories/portrait-stairs.png',title:'Моя муза',text:'Ты умеешь делать обычный день особенным — даже не замечая этого.'}
+    {id:'mirror',image:'assets/anniversary/memories/together-mirror.webp',title:'Мы, без лишних слов',text:'Некоторые мгновения хочется сохранить поближе к сердцу. Это — одно из них.'},
+    {id:'cafe',image:'assets/anniversary/memories/together-cafe.webp',title:'Самое любимое место',text:'Иногда оно не на карте. Иногда оно просто рядом с тобой.'},
+    {id:'stairs',image:'assets/anniversary/memories/portrait-stairs.webp',title:'Моя муза',text:'Ты умеешь делать обычный день особенным — даже не замечая этого.'}
   ],
   gifts:[
-    {id:'hairpins',image:'assets/anniversary/gifts/hairpins.png',title:'Маленькая деталь для тебя',description:'Акриловые U-образные заколки'},
-    {id:'comb',image:'assets/anniversary/gifts/comb.png',title:'Немного заботы',description:'Расчёска-гребень из сандалового дерева'},
-    {id:'handmade',image:'assets/anniversary/gifts/handmade-letter.png',title:'То, что сделано сердцем',description:'Для тебя, своими руками'}
+    {id:'hairpins',image:'assets/anniversary/gifts/hairpins.webp',title:'Маленькая деталь для тебя',description:'Акриловые U-образные заколки'},
+    {id:'comb',image:'assets/anniversary/gifts/comb.webp',title:'Немного заботы',description:'Расчёска-гребень из сандалового дерева'},
+    {id:'handmade',image:'assets/anniversary/gifts/handmade-letter.webp',title:'То, что сделано сердцем',description:'Для тебя, своими руками'}
   ],
   finale:{title:'Три маленьких сокровища',text:'В каждом — немного моей заботы',lastAction:'До сокровищ осталось одно маленькое действие.',secret:'три поцелуя',invitation:'Что нас ждёт дальше'},
   tickets:[
@@ -63,6 +63,6 @@ export const ANNIVERSARY_CONFIG = {
       place:'Куда поведёт нас настроение',icon:'heart',url:null}
   ],
   scratchThreshold:0.68,
-  scene:{background:'assets/anniversary/scene/gallery.png',idle:'assets/anniversary/scene/hero-idle.png',walk:'assets/anniversary/scene/hero-walk.png',jump:'assets/anniversary/scene/hero-jump.png',welcome:'assets/anniversary/scene/hero-welcome.png',seated:'assets/anniversary/scene/hero-seated.png',chest:'assets/anniversary/scene/chest.png',closedChest:'assets/anniversary/scene/chest-closed.png'},
+  scene:{background:'assets/anniversary/scene/gallery.webp',idle:'assets/anniversary/scene/hero-idle.webp',walk:'assets/anniversary/scene/hero-walk.webp',jump:'assets/anniversary/scene/hero-jump.webp',welcome:'assets/anniversary/scene/hero-welcome.webp',seated:'assets/anniversary/scene/hero-seated.webp',chest:'assets/anniversary/scene/chest.webp',closedChest:'assets/anniversary/scene/chest-closed.webp'},
   audio:{music:'assets/anniversary/audio/gallery.wav'}
 };

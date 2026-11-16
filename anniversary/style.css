@@ -15,7 +15,7 @@
 .ann-entering .login-wrap{transform:scale(.87);opacity:0;transition:transform 1s,opacity 1s}
 .ann-active>.bg-mesh,.ann-active>.bg-grain,.ann-active>.bg-vignette,.ann-active>#music-btn{display:none}
 .ann{position:fixed;inset:0;z-index:9500;color:var(--a-ink);font-family:Manrope,system-ui,sans-serif;background:var(--a-paper);overflow:hidden;isolation:isolate;}
-.ann::before{content:"";position:absolute;inset:0;z-index:-2;background:linear-gradient(90deg,#fff7eced,#fff3e780),url('../assets/anniversary/scene/gallery.png') center/cover;opacity:.5;}
+.ann::before{content:"";position:absolute;inset:0;z-index:-2;background:linear-gradient(90deg,#fff7eced,#fff3e780),url('../assets/anniversary/scene/gallery.webp') center/cover;opacity:.5;}
 .ann-top{position:absolute;top:0;left:0;right:0;height:72px;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px clamp(18px,3vw,48px);z-index:12;background:linear-gradient(#fff7ecee,#fff7ec00);}
 .ann-link{display:inline-flex;align-items:center;justify-content:center;gap:7px;font-size:14px;line-height:1.5;color:var(--a-ink);text-decoration:none;min-height:44px;border-bottom:1px solid transparent;}
 .ann-link:hover{text-decoration:underline;text-underline-offset:5px}
@@ -50,7 +50,7 @@
 .ann-feedback{font-size:14px;color:#71334c;margin:14px 0;min-height:20px;}
 .ann-paper .ann-btn{width:100%;margin-top:7px}
 .ann-date{display:block;margin:26px auto 0;text-align:center;font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-size:27px;color:#8f5761;}
-.ann-welcome-art{position:relative;min-height:640px;overflow:hidden;border-radius:46% 46% 0 0;border:1px solid #d9b992;background:url('../assets/anniversary/scene/gallery.png') 64% center/auto 100%;box-shadow:inset 18px 0 55px #6f3b3c22;margin:12px 22px 0 0;}
+.ann-welcome-art{position:relative;min-height:640px;overflow:hidden;border-radius:46% 46% 0 0;border:1px solid #d9b992;background:url('../assets/anniversary/scene/gallery.webp') 64% center/auto 100%;box-shadow:inset 18px 0 55px #6f3b3c22;margin:12px 22px 0 0;}
 .ann-welcome-art::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 14px #fff2dc55,inset 0 0 0 17px #c59c6777;pointer-events:none;border-radius:inherit;}
 .ann-welcome-art>img{position:absolute;bottom:7%;left:50%;transform:translateX(-50%);height:79%;max-width:95%;object-fit:contain;filter:drop-shadow(5px 14px 8px #54263825);}
 .ann-welcome-actions{display:flex;flex-direction:column;gap:16px;}
@@ -68,7 +68,7 @@
 .ann-dots span{width:13px;height:13px;border:1.5px solid #9d7049;border-radius:50%;background:#fff5e6;}
 .ann-dots .is-done{background:#75253f;border-color:#75253f;}
 .ann-playfield{position:absolute;inset:0 0 96px;overflow:hidden;background:#eddbd4;}
-.ann-scenery{position:absolute;inset:0;background:url('../assets/anniversary/scene/gallery.png') repeat-x bottom/auto 100%;}
+.ann-scenery{position:absolute;inset:0;background:url('../assets/anniversary/scene/gallery.webp') repeat-x bottom/auto 100%;}
 .ann-world{position:absolute;bottom:0;left:0;width:5100px;height:720px;transform-origin:left bottom;will-change:transform;}
 .ann-hero{position:absolute;bottom:154px;width:205px;height:305px;margin-left:-102px;z-index:5;transform:scaleX(var(--facing,1));pointer-events:none;filter:drop-shadow(6px 9px 3px #5b30452b);}
 .ann-hero img{height:100%;width:100%;object-fit:contain;object-position:center bottom;}
@@ -83,7 +83,9 @@
 .ann-memory-object{position:absolute;bottom:205px;margin-left:-40px;width:80px;height:66px;font-size:56px!important;color:#913d57;background:#fff2d9;border:1px solid #be9863;box-shadow:0 0 28px #ffdd8d;border-radius:6px;z-index:6;animation:annFloat 3s ease-in-out infinite;}
 @keyframes annFloat{50%{translate:0 -10px}}
 .ann-goal{position:absolute;bottom:154px;width:360px;margin-left:-180px;}.ann-goal img{width:100%;}
-.ann-foreground{position:absolute;left:-20px;bottom:-55px;width:130px;height:160px;background:url('../assets/flowers/flower3-Photoroom.png') center/contain no-repeat;filter:blur(2px);pointer-events:none;}
+.ann-foreground{position:absolute;left:0;right:0;bottom:-85px;height:220px;pointer-events:none;z-index:6;}
+.ann-foreground::before,.ann-foreground::after{content:"";position:absolute;bottom:0;width:210px;height:210px;background:url('../assets/flowers/flower1-Photoroom.png') center/contain no-repeat;filter:blur(2px);}
+.ann-foreground::before{left:-80px;transform:rotate(-20deg)}.ann-foreground::after{right:-80px;transform:rotate(25deg)}
 .ann-controls{position:absolute;bottom:0;left:0;right:0;height:96px;display:flex;justify-content:space-between;align-items:center;padding:8px clamp(16px,4vw,58px);gap:14px;background:linear-gradient(#eddbd400,#ead5cf);z-index:8;}
 .ann-direction{display:flex;gap:12px}
 .ann-controls [data-control]{width:64px;height:64px;border:3px double #bc925d;border-radius:50%;background:#fff0df;color:#69233c;font-family:Georgia,serif!important;font-size:40px!important;box-shadow:0 5px 9px #71334c20;touch-action:none;user-select:none;}

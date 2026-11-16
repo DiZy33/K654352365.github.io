@@ -36,7 +36,7 @@ async function enter() {
   $('#ann-update').disabled=true;audio.activate();
   document.body.classList.add('ann-entering');$('#ann-transition').hidden=false;
   $('#ann-loading-label').textContent='Открываем новую главу…';$('#ann-loading').value=0;
-  const critical=[config.scene.background,config.scene.idle,config.scene.walk,config.scene.jump,config.scene.welcome];
+  const critical=[config.scene.background,config.scene.welcome];
   const [failed]=await Promise.all([preload(critical,p=>$('#ann-loading').value=p*100),sleep(1100)]);
   if(token!==generation)return;
   window.LegacySite.suspend();document.body.classList.add('ann-active');root.hidden=false;
@@ -44,7 +44,7 @@ async function enter() {
   document.body.classList.remove('ann-entering');$('#ann-transition').classList.add('is-opening');
   await sleep(650);$('#ann-transition').hidden=true;$('#ann-transition').classList.remove('is-opening');transitioning=false;$('#ann-update').disabled=false;
   // Later material is deferred; entering never waits for all personal photos.
-  preload([config.scene.chest,config.scene.closedChest,config.scene.seated,...config.questions.map(q=>q.image),...config.gifts.map(g=>g.image)],()=>{});
+  preload([config.scene.idle,config.scene.walk,config.scene.jump,config.scene.chest,config.scene.closedChest,config.scene.seated,...config.questions.map(q=>q.image),...config.gifts.map(g=>g.image)],()=>{});
 }
 async function leave(){
   if(transitioning)return;transitioning=true;++generation;
@@ -58,7 +58,7 @@ function welcome(assetWarning=false) {
   const ready=s.unlocked;
   page(`<section class="ann-welcome"><div class="ann-welcome-copy"><h1>${e(config.welcome.title)}</h1><div class="ann-flourish" aria-hidden="true">── ♡ ──</div><p class="ann-intro">${e(config.welcome.text)}</p>
     ${!ready?`<form id="ann-login" class="ann-paper"><label for="ann-answer">${e(config.welcome.question)}</label><input id="ann-answer" autocomplete="off" placeholder="Твой ответ…" required><details><summary>Подсказка</summary><p>${e(config.welcome.hint)}</p></details><p id="ann-login-error" class="ann-feedback" role="status"></p><button class="ann-btn" type="submit">Начать путешествие <span>→</span></button></form>`:
-      `<div class="ann-paper ann-welcome-actions"><p>${s.solved.length||s.journeyCompleted?'Наша история ждёт тебя там, где мы остановились.':'Твоя галерея уже открыта.'}</p><button class="ann-btn" id="ann-continue">${allGiftsClaimed(s,config)&&s.solved.length===5?'Наши планы →':s.solved.length||s.journeyCompleted?'Продолжить →':'Начать путешествие →'}</button>${s.solved.length||s.journeyCompleted?'<button class="ann-link" id="ann-restart">Начать прогулку заново</button>':''}</div>`}
+      `<div class="ann-paper ann-welcome-actions"><p>${s.solved.length||s.journeyCompleted?'Наша история ждёт тебя там, где мы остановились.':'Твоя галерея уже открыта.'}</p><button class="ann-btn" id="ann-continue">${allGiftsClaimed(s,config)&&s.solved.length===5?'Наши планы →':s.solved.length||s.journeyCompleted?'Продолжить →':'Начать путешествие →'}</button>${allGiftsClaimed(s,config)&&s.solved.length<5?'<button class="ann-link" id="ann-saved-plans">Наши планы</button>':''}${s.solved.length||s.journeyCompleted?'<button class="ann-link" id="ann-restart">Начать прогулку заново</button>':''}</div>`}
     ${assetWarning?'<p class="ann-small" role="status">Часть иллюстраций не загрузилась. Можно продолжить или обновить страницу.</p>':''}
     <span class="ann-date">${e(config.date)}</span></div><div class="ann-welcome-art" aria-hidden="true"><div class="ann-arch"></div><img src="${e(config.scene.welcome)}" alt=""></div></section>`,'welcome');
   $('#ann-login')?.addEventListener('submit',event=>{
@@ -68,6 +68,7 @@ function welcome(assetWarning=false) {
   });
   $('#ann-continue')?.addEventListener('click',()=>{audio.activate();state().solved.length===5?rewards():startGame();});
   $('#ann-restart')?.addEventListener('click',()=>{save('restart');startGame();});
+  $('#ann-saved-plans')?.addEventListener('click',invitation);
 }
 function startGame() {
   page(`<section class="ann-game"><div class="ann-game-heading"><h1>Галерея наших открытий</h1><div id="ann-progress" class="ann-dots" aria-live="polite"></div></div><div id="ann-playfield" class="ann-playfield" aria-label="Игровая галерея"></div><div id="ann-controls" class="ann-controls"><div class="ann-direction"><button type="button" data-control="left" aria-label="Идти влево">‹</button><button type="button" data-control="right" aria-label="Идти вправо">›</button></div><div class="ann-context"><p id="ann-game-hint">Иди вперёд — здесь всё для тебя</p><button id="ann-interact" class="ann-btn ann-btn-small" type="button" hidden>Рассмотреть · E</button><span class="ann-keyboard-hint">A / D — идти · W / пробел — прыгнуть · E — открыть</span></div><button type="button" data-control="jump" aria-label="Прыгнуть">↗</button></div></section>`,'game');
@@ -106,7 +107,7 @@ function rewards() {
   if(state().kissed){gifts();return;}
   page(`<section class="ann-rewards ann-last-action"><h1>Ключ уже у тебя</h1><p>${e(config.finale.lastAction)}</p><div class="ann-key" aria-hidden="true"><svg viewBox="0 0 64 32"><circle cx="15" cy="16" r="11"/><path d="M26 16h34m-8 0v9m-8-9v6"/></svg></div><div class="ann-paper ann-kiss-paper"><button id="ann-secret" class="ann-secret" type="button" aria-expanded="false">Нажми, чтобы узнать ♡</button><button id="ann-kiss-done" class="ann-btn" disabled>Выполнено</button></div>${chestMarkup(true)}</section>`,'kisses');
   $('#ann-secret').addEventListener('click',()=>{const b=$('#ann-secret');b.textContent=config.finale.secret;b.setAttribute('aria-expanded','true');b.classList.add('is-open');$('#ann-kiss-done').disabled=false;audio.chime();});
-  $('#ann-kiss-done').addEventListener('click',async()=>{save('kiss');audio.chime();$('#ann-kiss-done').disabled=true;$('.ann-kiss-paper').classList.add('is-flying-away');await sleep(550);if(!root.hidden&&root.dataset.view==='kisses')gifts(false,true);});
+  $('#ann-kiss-done').addEventListener('click',async()=>{save('kiss');audio.chime();$('#ann-kiss-done').disabled=true;$('.ann-kiss-paper').classList.add('is-flying-away');const token=generation;await sleep(550);if(token===generation&&!transitioning&&!root.hidden&&root.dataset.view==='kisses')gifts(false,true);});
 }
 function gifts(review=false,animate=false) {
   const s=state();

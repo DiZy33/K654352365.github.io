@@ -32,7 +32,10 @@ export function createScene({host,config,store,onQuestion,onMemory,onFinish}) {
   const interaction=()=>{if(paused||!near)return;pause();if(near.kind==='memory')onMemory(near.i);else onQuestion(near.i);};
   const keydown=e=>{
     if(paused||document.hidden||e.target.closest('input,textarea,dialog'))return;
-    const k=e.code;if(['KeyA','KeyD','ArrowLeft','ArrowRight','KeyW','ArrowUp','Space','KeyE'].includes(k))e.preventDefault();
+    const k=e.code;
+    // Preserve native keyboard activation of menus and the on-screen controls.
+    if(e.target.closest('button')&&['Space','Enter'].includes(k))return;
+    if(['KeyA','KeyD','ArrowLeft','ArrowRight','KeyW','ArrowUp','Space','KeyE'].includes(k))e.preventDefault();
     if(['KeyW','ArrowUp','Space'].includes(k)&&!e.repeat)jump();
     if(k==='KeyE'&&!e.repeat)interaction();keys.add(k);
   };
@@ -67,7 +70,7 @@ export function createScene({host,config,store,onQuestion,onMemory,onFinish}) {
       if(y>0||vy){vy-=1250*dt;y=Math.max(0,y+vy*dt);if(!y)vy=0;}
       const next=store.get().solved.length,g=gates[next];
       if(g&&x>=g.x-190){x=g.x-190;pause();onQuestion(next);}
-      const desired=y>0?config.scene.jump:dir?(Math.floor(now/260)%2?config.scene.walk:config.scene.idle):config.scene.idle;
+      const desired=y>0?config.scene.jump:dir?config.scene.walk:config.scene.idle;
       if(!sprite.src.endsWith(desired))sprite.src=desired;
       heroine.classList.toggle('is-walking',!!dir&&!paused&&y===0);
       near=null;
