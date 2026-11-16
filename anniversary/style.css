@@ -199,9 +199,6 @@
 .ann-exhibit>span{position:relative;z-index:1;font-size:13px;padding:6px 10px;}
 .ann-hero{bottom:72px;filter:none;}
 .ann-foot-shadow{position:absolute;bottom:70px;width:115px;height:14px;background:#512d37;border-radius:50%;filter:blur(4px);z-index:4;pointer-events:none;}
-.ann-walk-cycle{position:absolute;inset:0;background:url('../assets/anniversary/scene/hero-walk-cycle.webp') 9px 0/644px 322px no-repeat;display:none;}
-.ann-hero.has-walk-cycle.is-walking>img{visibility:hidden;}
-.ann-hero.has-walk-cycle.is-walking .ann-walk-cycle{display:block;}
 .ann-goal{bottom:62px;}
 .ann-question h2:focus{outline:none;}
 .ann-rewards-back.ann-btn{margin:24px auto 12px;min-width:235px;}
@@ -220,3 +217,6 @@
 
 .ann-dialog>.ann-top{position:fixed;inset:0 0 auto;height:72px;background:linear-gradient(#fff7ec,#fff7ece8);z-index:1;}
 @media(max-width:850px){.ann-dialog>.ann-top{height:62px}}
+
+.ann-hero.is-walking>img{animation:annWalk .52s ease-in-out infinite;}
+@keyframes annWalk{50%{transform:translateY(-3px) rotate(-.5deg)}}

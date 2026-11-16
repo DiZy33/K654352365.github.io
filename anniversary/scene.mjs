@@ -3,7 +3,6 @@ export function createScene({host,config,store,onQuestion,onMemory,onFinish}) {
   const keys=new Set(),pointers=new Map();
   const gates=config.questions.map((q,i)=>({x:620+i*900,...q}));
   const memories=config.memories.map((m,i)=>({x:[1040,2840,3920][i],...m}));
-  let walkTime=0;
   let x=100,y=0,vy=0,facing=1,paused=false,raf=0,last=0,scale=1,near=null,finished=false;
   const state=store.get();
   if(state.solved.length)x=state.solved.length<5?gates[state.solved.length].x-300:gates[4].x+160;
@@ -27,8 +26,6 @@ export function createScene({host,config,store,onQuestion,onMemory,onFinish}) {
   const chest=document.createElement('img');chest.src=config.scene.closedChest;chest.alt='Сундук с сокровищами';goal.append(chest);world.append(goal);
   const heroine=document.createElement('div');heroine.className='ann-hero';
   const sprite=document.createElement('img');sprite.src=config.scene.idle;sprite.alt='Героиня с тёмно-рыжими кудрями в бургунди кофте';heroine.append(sprite);
-  const gait=document.createElement('span');gait.className='ann-walk-cycle';gait.setAttribute('aria-hidden','true');heroine.append(gait);
-  const atlas=new Image();atlas.addEventListener('load',()=>heroine.classList.add('has-walk-cycle'),opts);atlas.src=config.scene.walkCycle;
   const shadow=document.createElement('div');shadow.className='ann-foot-shadow';world.append(shadow);
   world.append(heroine);
   const controls=document.querySelector('#ann-controls'),interact=document.querySelector('#ann-interact'),hint=document.querySelector('#ann-game-hint');
@@ -77,10 +74,7 @@ export function createScene({host,config,store,onQuestion,onMemory,onFinish}) {
       const next=store.get().solved.length,g=gates[next];
       if(g&&x>=g.x-190){x=g.x-190;pause();onQuestion(next);}
       const walking=!!dir&&!paused&&y===0;
-      if(walking)walkTime+=dt;
-      // Atlas poses share a floor baseline; centers account for differing stride widths.
-      gait.style.backgroundPosition=`${[9,-137,-304,-464][Math.floor(walkTime/.14)%4]}px 0px`;
-      const desired=y>0?config.scene.jump:dir?config.scene.walk:config.scene.idle;
+      const desired=paused?config.scene.idle:y>0?config.scene.jump:dir?config.scene.walk:config.scene.idle;
       if(!sprite.src.endsWith(desired))sprite.src=desired;
       heroine.classList.toggle('is-walking',walking);
       near=null;

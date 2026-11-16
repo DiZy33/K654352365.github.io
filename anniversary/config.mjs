@@ -63,6 +63,6 @@ export const ANNIVERSARY_CONFIG = {
       place:'Куда поведёт нас настроение',icon:'heart',url:null}
   ],
   scratchThreshold:0.68,
-  scene:{background:'assets/anniversary/scene/gallery.webp',idle:'assets/anniversary/scene/hero-idle.webp',walk:'assets/anniversary/scene/hero-walk.webp',walkCycle:'assets/anniversary/scene/hero-walk-cycle.webp',jump:'assets/anniversary/scene/hero-jump.webp',welcome:'assets/anniversary/scene/hero-welcome.webp',seated:'assets/anniversary/scene/hero-seated.webp',chest:'assets/anniversary/scene/chest.webp',closedChest:'assets/anniversary/scene/chest-closed.webp'},
+  scene:{background:'assets/anniversary/scene/gallery.webp',idle:'assets/anniversary/scene/hero-idle.webp',walk:'assets/anniversary/scene/hero-walk.webp',jump:'assets/anniversary/scene/hero-jump.webp',welcome:'assets/anniversary/scene/hero-welcome.webp',seated:'assets/anniversary/scene/hero-seated.webp',chest:'assets/anniversary/scene/chest.webp',closedChest:'assets/anniversary/scene/chest-closed.webp'},
   audio:{music:'assets/anniversary/audio/gallery.wav'}
 };
