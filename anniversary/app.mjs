@@ -5,6 +5,7 @@ import { mountScratch } from './scratch.mjs';
 import { createAudio } from './audio.mjs';
 
 const $=s=>document.querySelector(s),root=$('#anniversary'),content=$('#ann-content'),dialog=$('#ann-dialog');
+const header=$('.ann-top');
 const store=createStore(config),audio=createAudio(config.audio.music);
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const escape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -44,14 +45,14 @@ async function enter() {
   document.body.classList.remove('ann-entering');$('#ann-transition').classList.add('is-opening');
   await sleep(650);$('#ann-transition').hidden=true;$('#ann-transition').classList.remove('is-opening');transitioning=false;$('#ann-update').disabled=false;
   // Later material is deferred; entering never waits for all personal photos.
-  preload([config.scene.idle,config.scene.walk,config.scene.jump,config.scene.chest,config.scene.closedChest,config.scene.seated,...config.questions.map(q=>q.image),...config.gifts.map(g=>g.image)],()=>{});
+  preload([config.scene.idle,config.scene.walk,config.scene.walkCycle,config.scene.jump,config.scene.chest,config.scene.closedChest,config.scene.seated,...config.questions.map(q=>q.image),...config.gifts.map(g=>g.image)],()=>{});
 }
 async function leave(){
-  if(transitioning)return;transitioning=true;++generation;
+  if(transitioning)return;transitioning=true;++generation;$('#ann-update').disabled=true;
   closeModal(false);clearView();audio.pause();
   $('#ann-transition').hidden=false;$('#ann-loading-label').textContent='Сохраняем эту главу…';$('#ann-loading').value=100;
   await sleep(450);root.hidden=true;document.body.classList.remove('ann-active');window.LegacySite.resume();
-  $('#ann-transition').classList.add('is-opening');await sleep(500);$('#ann-transition').hidden=true;$('#ann-transition').classList.remove('is-opening');transitioning=false;$('#ann-update').focus();
+  $('#ann-transition').classList.add('is-opening');await sleep(500);$('#ann-transition').hidden=true;$('#ann-transition').classList.remove('is-opening');transitioning=false;$('#ann-update').disabled=false;$('#ann-update').focus();
 }
 function welcome(assetWarning=false) {
   const s=state();
@@ -78,11 +79,13 @@ function startGame() {
 function updateProgress(){const node=$('#ann-progress');if(node){node.innerHTML=config.questions.map(q=>`<span class="${state().solved.includes(q.id)?'is-done':''}"></span>`).join('');node.setAttribute('aria-label',`Пройдено ${state().solved.length} из 5 экспонатов`);}}
 function openModal(html,dismiss,canEscape=true) {
   scene?.pause();lastFocus=document.activeElement;modalDismiss=canEscape?dismiss:null;
-  dialog.innerHTML=html+'<button type="button" class="ann-link ann-modal-back">Вернуться на старую версию</button>';
-  dialog.querySelector('.ann-modal-back').addEventListener('click',leave);
-  dialog.showModal();dialog.querySelector('button,input,[tabindex]')?.focus({preventScroll:true});
+  dialog.innerHTML=html;
+  // Keep the one persistent header interactive in the native dialog's top layer.
+  dialog.prepend(header);
+  const title=dialog.querySelector('h2');if(title)title.tabIndex=-1;
+  dialog.showModal();(title||dialog).focus({preventScroll:true});
 }
-function closeModal(resume=true) {if(dialog.open)dialog.close();modalDismiss=null;if(resume)scene?.resume();if(lastFocus?.isConnected)lastFocus.focus({preventScroll:true});}
+function closeModal(resume=true) {if(dialog.open)dialog.close();if(header.parentElement!==root)root.prepend(header);modalDismiss=null;if(resume)scene?.resume();if(lastFocus?.isConnected)lastFocus.focus({preventScroll:true});}
 dialog.addEventListener('cancel',event=>{event.preventDefault();if(modalDismiss)modalDismiss();});
 function question(i) {
   const q=config.questions[i],solved=state().solved.includes(q.id);
@@ -93,7 +96,6 @@ function question(i) {
     save('solve',q.id);audio.chime();button.classList.add('is-correct');
     dialog.querySelectorAll('[data-answer]').forEach(b=>b.disabled=true);$('#ann-question-feedback').textContent=q.explanation;$('#ann-next').hidden=false;modalDismiss=()=>closeModal();updateProgress();
   });
-  if(q.credit){const credit=document.createElement('p');credit.className='ann-photo-credit';credit.innerHTML=`<a href="${e(q.credit.url)}" target="_blank" rel="noopener noreferrer">${e(q.credit.name)}</a> · <a href="${e(q.credit.licenseUrl)}" target="_blank" rel="noopener noreferrer">${e(q.credit.license)}</a>`;dialog.querySelector('.ann-question-copy').append(credit);}
   $('#ann-next').addEventListener('click',()=>closeModal());
 }
 function memory(i) {
@@ -114,7 +116,7 @@ function gifts(review=false,animate=false) {
   page(`<section class="ann-rewards"><h1>${e(config.finale.title)}</h1><p>${e(config.finale.text)}</p><div class="ann-gift-deck ${animate?'is-arriving':''}">${config.gifts.map((g,i)=>{
     const available=giftAvailable(s,config,g.id),revealed=s.revealed.includes(g.id),claimed=s.claimed.includes(g.id);
     return `<article class="ann-gift ${available?'':'is-locked'} ${claimed?'is-claimed':''}" data-gift="${g.id}" style="--card-index:${i}"><div class="ann-gift-flourish" aria-hidden="true">❦</div><div class="ann-scratch ${revealed?'is-open':''}"><img src="${e(g.image)}" alt="${revealed?e(g.description):'Подарок пока скрыт'}" ${revealed?'':'aria-hidden="true"'}>${!available?'<div class="ann-gift-lock"><span aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span><p>После первых двух</p></div>':!revealed?`<canvas tabindex="0" role="button" aria-label="Стереть покрытие подарка ${i+1}. Можно нажать Enter для открытия с клавиатуры."></canvas>`:''}</div><h2>${revealed?e(g.title):`Подарок ${i+1}`}</h2><p class="ann-gift-caption">${revealed?e(g.description):available?'Маленький секрет под пыльцой':'Его время ещё придёт'}</p><button type="button" class="ann-btn ann-claim" ${!revealed||claimed?'disabled':''}>${claimed?'Получено ♡':'Получить'}</button></article>`;
-  }).join('')}</div>${chestMarkup()}${review?'<button type="button" class="ann-link ann-rewards-back" id="ann-to-invitation">К нашим планам →</button>':''}<span class="ann-scratch-note">${review?'Все три — твои ♡':'Сотри покрытие пальцем или мышью'}</span></section>`,'gifts');
+  }).join('')}</div>${chestMarkup()}${review?'<button type="button" class="ann-btn ann-rewards-back" id="ann-to-invitation">К нашим планам →</button>':''}<span class="ann-scratch-note">${review?'Все три — твои ♡':'Сотри покрытие пальцем или мышью'}</span></section>`,'gifts');
   config.gifts.forEach(g=>{
     const card=content.querySelector(`[data-gift="${g.id}"]`),canvas=card.querySelector('canvas');
     if(canvas)cleanups.push(mountScratch(canvas,()=>{
@@ -127,27 +129,60 @@ function gifts(review=false,animate=false) {
       if(allGiftsClaimed(state(),config))retract();else gifts();
     });
   });
-  $('#ann-to-invitation')?.addEventListener('click',invitation);
+  $('#ann-to-invitation')?.addEventListener('click',retract);
 }
 async function retract() {
+  const view=content.firstElementChild;
+  if(view.dataset.retracting)return;view.dataset.retracting='true';
   cleanups.forEach(fn=>fn());cleanups=[];
-  content.querySelectorAll('.ann-claim').forEach(b=>{b.disabled=true;b.textContent='Получено ♡';});
-  content.querySelectorAll('.ann-gift').forEach(card=>card.classList.add('is-retracting'));
-  const token=generation;await sleep(1700);
-  if(token===generation&&!root.hidden)invitation();
+  content.querySelectorAll('button').forEach(b=>b.disabled=true);
+  content.querySelectorAll('.ann-claim').forEach(b=>b.textContent='Получено ♡');
+  const chest=view.querySelector('.ann-chest'),box=chest.getBoundingClientRect();
+  const animations=[...view.querySelectorAll('.ann-gift')].map((card,i)=>{
+    const r=card.getBoundingClientRect();
+    return card.animate([{opacity:1,transform:'none'},{opacity:0,transform:`translate(${box.x+box.width/2-r.x-r.width/2}px,${box.y+box.height*.5-r.y-r.height/2}px) scale(.06) rotate(${(i-1)*12}deg)`}],{duration:reduced?0:700,delay:reduced?0:i*170,easing:'cubic-bezier(.55,.05,.75,.5)',fill:'forwards'});
+  });
+  cleanups.push(()=>animations.forEach(a=>a.cancel()));
+  await Promise.all(animations.map(a=>a.finished.catch(()=>{})));
+  if(!view.isConnected||root.hidden||transitioning)return;
+  const origin=chest.getBoundingClientRect();
+  invitation();
+  const target=content.querySelector('.ann-invitation-chest .ann-chest');
+  const destination=target.getBoundingClientRect();
+  const flying=target.cloneNode();flying.className='ann-chest-flight';flying.alt='';flying.setAttribute('aria-hidden','true');
+  Object.assign(flying.style,{left:`${destination.x}px`,top:`${destination.y}px`,width:`${destination.width}px`,height:`${destination.height}px`});
+  document.body.append(flying);target.style.visibility='hidden';
+  const flight=flying.animate([{transform:`translate(${origin.x-destination.x}px,${origin.y-destination.y}px) scale(${origin.width/destination.width}) rotate(-5deg)`},{transform:'none'}],{duration:reduced?0:950,easing:'cubic-bezier(.22,.7,.25,1)',fill:'both'});
+  const copy=content.querySelector('.ann-invitation-copy').animate([{opacity:0,transform:'translateX(-35px)'},{opacity:1,transform:'none'}],{duration:reduced?0:700,delay:reduced?0:350,fill:'both'});
+  const dispose=()=>{flight.cancel();copy.cancel();flying.remove();target.style.visibility='';};
+  cleanups.push(dispose);
+  await Promise.all([flight.finished.catch(()=>{}),copy.finished.catch(()=>{})]);dispose();
 }
 function invitation() {
   page(`<section class="ann-invitation"><div class="ann-invitation-copy"><span class="ann-small">это только начало</span><h1>${e(config.finale.invitation)}</h1><p>Наш следующий день уже ждёт нас. Откроем его по одному маленькому обещанию?</p><button type="button" id="ann-open-tickets" class="ann-btn">Открыть приглашение →</button><button type="button" id="ann-my-gifts" class="ann-link">Мои подарки</button><button type="button" id="ann-replay" class="ann-link">Прогуляться ещё раз</button></div><div class="ann-invitation-chest">${chestMarkup(true)}<span class="ann-envelope" aria-hidden="true">♡</span></div></section>`,'invitation');
-  $('#ann-open-tickets').addEventListener('click',()=>{if(!state().ticketCount)save('ticket');tickets();audio.chime();});
+  $('#ann-open-tickets').addEventListener('click',()=>{if(!state().ticketCount)save('ticket');tickets(null,state().invitationAccepted);audio.chime();});
   $('#ann-my-gifts').addEventListener('click',()=>gifts(true));
   $('#ann-replay').addEventListener('click',()=>{save('restart');startGame();});
 }
 const icons={camera:'◎',dinner:'♧',heart:'♡'};
 function tickets(selected=null,showAll=false) {
   const count=state().ticketCount,index=selected??Math.max(0,count-1),t=config.tickets[index];
-  page(`<section class="ann-tickets"><h1>${e(config.finale.invitation)}</h1><div class="ann-ticket-layout"><div class="ann-ticket-hero" aria-hidden="true"><img src="${e(config.scene.seated)}" alt=""></div><div class="ann-ticket-area"><div class="ann-ticket-stack">${config.tickets.slice(0,count).map((ticket,i)=>`<button type="button" class="ann-ticket-tab ${i===index?'is-selected':''}" data-ticket="${i}" aria-label="Открытый билет ${i+1}">${String(i+1).padStart(2,'0')} · ${e(ticket.title)}</button>`).join('')}</div><article class="ann-ticket"><div class="ann-ticket-stub"><span>${String(index+1).padStart(2,'0')}</span><small>для нас двоих</small></div><div class="ann-ticket-copy"><p class="ann-ticket-time">${e(t.date)} · ${e(t.time)}</p><h2>${e(t.title)}</h2><p>${e(t.text)}</p><span class="ann-ticket-place">⌖ ${e(t.place)}</span>${t.url?`<a class="ann-link" href="${e(t.url)}" target="_blank" rel="noopener noreferrer">О месте ↗</a>`:''}</div><span class="ann-ticket-icon" aria-hidden="true">${icons[t.icon]||'♡'}</span></article><div class="ann-ticket-actions">${count<config.tickets.length?'<button type="button" class="ann-btn" id="ann-next-ticket">Следующий билет →</button>':`<button type="button" class="ann-btn" id="ann-all-tickets">${showAll?'Свернуть план':'Весь наш день ♡'}</button>`}<button type="button" class="ann-link" id="ann-ticket-gifts">Мои подарки</button></div>${showAll?`<ol class="ann-day-plan">${config.tickets.map(ticket=>`<li><strong>${e(ticket.time)} · ${e(ticket.title)}</strong><span>${e(ticket.place)}</span><p>${e(ticket.text)}</p></li>`).join('')}</ol>`:''}</div></div><button type="button" id="ann-ticket-back" class="ann-link">К приглашению</button></section>`,'tickets');
+  page(`<section class="ann-tickets"><h1>${e(config.finale.invitation)}</h1><div class="ann-ticket-layout"><div class="ann-ticket-hero" aria-hidden="true"><img src="${e(config.scene.seated)}" alt=""></div><div class="ann-ticket-area"><div class="ann-ticket-stack">${config.tickets.slice(0,count).map((ticket,i)=>`<button type="button" class="ann-ticket-tab ${i===index?'is-selected':''}" data-ticket="${i}" aria-label="Открытый билет ${i+1}">${String(i+1).padStart(2,'0')} · ${e(ticket.title)}</button>`).join('')}</div><article class="ann-ticket"><div class="ann-ticket-stub"><span>${String(index+1).padStart(2,'0')}</span><small>для нас двоих</small></div><div class="ann-ticket-copy"><p class="ann-ticket-time">${e(t.date)} · ${e(t.time)}</p><h2>${e(t.title)}</h2><p>${e(t.text)}</p><span class="ann-ticket-place">⌖ ${e(t.place)}</span>${t.url?`<a class="ann-link" href="${e(t.url)}" target="_blank" rel="noopener noreferrer">О месте ↗</a>`:''}</div><span class="ann-ticket-icon" aria-hidden="true">${icons[t.icon]||'♡'}</span></article><div class="ann-ticket-actions">${count<config.tickets.length?'<button type="button" class="ann-btn" id="ann-next-ticket">Следующий билет →</button>':showAll?'':'<button type="button" class="ann-btn" id="ann-all-tickets">Весь наш день ♡</button>'}</div>${showAll?`<ol class="ann-day-plan">${config.tickets.map(ticket=>`<li><strong>${e(ticket.time)} · ${e(ticket.title)}</strong><span>${e(ticket.place)}</span><p>${e(ticket.text)}</p></li>`).join('')}</ol><button type="button" class="ann-btn ann-accept" id="ann-accept">${state().invitationAccepted?'Свидание запланировано ♡':'Принять приглашение ♡'}</button>`:''}</div></div></section>`,'tickets');
   content.querySelectorAll('[data-ticket]').forEach(b=>b.addEventListener('click',()=>tickets(Number(b.dataset.ticket))));
   $('#ann-next-ticket')?.addEventListener('click',()=>{save('ticket');audio.chime();tickets();});
   $('#ann-all-tickets')?.addEventListener('click',()=>tickets(index,!showAll));
-  $('#ann-ticket-gifts').addEventListener('click',()=>gifts(true));$('#ann-ticket-back').addEventListener('click',invitation);
+  $('#ann-accept')?.addEventListener('click',()=>{const first=!state().invitationAccepted;save('accept-invitation');audio.chime();accepted(first);});
+}
+
+function accepted(celebrate=false) {
+  page(`<section class="ann-accepted"><span class="ann-small">29 ноября · для нас двоих</span><h1>Свидание запланировано</h1><div class="ann-flourish" aria-hidden="true">── ♡ ──</div><p>Ещё один день в нашей истории. Уже жду его с тобой.</p><button type="button" class="ann-link" id="ann-accepted-back">Назад к приглашению</button><div class="ann-fireworks" aria-hidden="true"></div></section>`,'accepted');
+  $('#ann-accepted-back').addEventListener('click',invitation);
+  if(!celebrate||reduced)return;
+  const sky=content.querySelector('.ann-fireworks');
+  for(let burst=0;burst<5;burst++)for(let i=0;i<28;i++){
+    const spark=document.createElement('i'),angle=i/28*Math.PI*2,distance=100+(i%4)*25;
+    spark.style.cssText=`left:${[22,76,48,14,85][burst]}%;top:${[35,29,18,65,64][burst]}%;--dx:${Math.cos(angle)*distance}px;--dy:${Math.sin(angle)*distance}px;--delay:${burst*.24}s;--spark:${['#c49a56','#9e3e62','#e9bc78','#75835e'][i%4]}`;
+    sky.append(spark);
+  }
+  const timer=setTimeout(()=>sky.remove(),3200);cleanups.push(()=>clearTimeout(timer));
 }

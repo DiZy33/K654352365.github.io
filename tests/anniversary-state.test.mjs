@@ -83,3 +83,18 @@ test('valid rewards remain valid after restart and reload',()=>{
   const store=createStore(config,()=>({getItem:()=>JSON.stringify(s),setItem:()=>{}}));
   assert.equal(store.get().claimed.length,3);assert.equal(store.get().ticketCount,1);
 });
+
+test('invitation acceptance requires the complete plan and survives replay and reload',()=>{
+  assert.equal(apply(createProgress(),'accept-invitation').invitationAccepted,false);
+  let s=apply(complete(),'kiss');
+  for(const g of config.gifts)s=apply(apply(s,'reveal',g.id),'claim',g.id);
+  s=apply(s,'ticket');
+  assert.equal(apply(s,'accept-invitation').invitationAccepted,false);
+  s=apply(apply(s,'ticket'),'ticket');
+  s=apply(s,'accept-invitation');
+  assert.equal(s.invitationAccepted,true);
+  assert.deepEqual(apply(s,'accept-invitation'),s);
+  s=apply(s,'restart');
+  const store=createStore(config,()=>({getItem:()=>JSON.stringify(s),setItem:()=>{}}));
+  assert.equal(store.get().invitationAccepted,true);
+});

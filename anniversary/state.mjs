@@ -1,7 +1,7 @@
 export const STORAGE_KEY = 'anniversary_v1';
 export const normalizeAnswer = value => String(value ?? '').trim().toLocaleLowerCase('ru').replaceAll('ё','е').replace(/\s+/g,' ');
 export function createProgress() {
-  return { version:1, unlocked:false, solved:[], found:[], journeyCompleted:false, kissed:false, revealed:[], claimed:[], ticketCount:0 };
+  return { version:1, unlocked:false, solved:[], found:[], journeyCompleted:false, kissed:false, revealed:[], claimed:[], ticketCount:0, invitationAccepted:false };
 }
 export const allGiftsClaimed = (s,c) => c.gifts.every(g=>s.claimed.includes(g.id));
 export const giftAvailable = (s,c,id) => s.kissed && (id!==c.gifts[2].id || c.gifts.slice(0,2).every(g=>s.claimed.includes(g.id)));
@@ -17,6 +17,7 @@ export function reduceProgress(state,action,config) {
   if(type==='reveal' && config.gifts.some(g=>g.id===id) && giftAvailable(s,config,id))add('revealed',id);
   if(type==='claim' && s.revealed.includes(id) && giftAvailable(s,config,id))add('claimed',id);
   if(type==='ticket' && allGiftsClaimed(s,config))s.ticketCount=Math.min(config.tickets.length,s.ticketCount+1);
+  if(type==='accept-invitation' && allGiftsClaimed(s,config) && s.ticketCount===config.tickets.length)s.invitationAccepted=true;
   if(type==='restart') {s.solved=[];s.found=[];}
   return s;
 }
@@ -37,6 +38,7 @@ function sanitize(raw,c) {
     if(Array.isArray(raw.claimed)&&raw.claimed.includes(g.id))s=reduceProgress(s,{type:'claim',id:g.id},c);
   }
   if(allGiftsClaimed(s,c))s.ticketCount=Math.min(c.tickets.length,Math.max(0,Number.isInteger(raw.ticketCount)?raw.ticketCount:0));
+  if(raw.invitationAccepted===true)s=reduceProgress(s,{type:'accept-invitation'},c);
   return s;
 }
 export function createStore(config,storageProvider=()=>globalThis.localStorage) {
