@@ -80,7 +80,7 @@ export function createScene({host,config,store,onQuestion,onMemory,onFinish}) {
       near=null;
       for(const [i,m] of memories.entries())if(Math.abs(x-m.x)<180)near={kind:'memory',i};
       if(!near)for(const [i,q] of gates.entries())if(i<next&&Math.abs(x-q.x)<200)near={kind:'art',i};
-      interact.hidden=!near;hint.textContent=near?(near.kind==='memory'?'Здесь живёт одно наше воспоминание':'Можно рассмотреть ещё раз'):'Не спеши. Здесь всё — для тебя.';
+      interact.hidden=!near;hint.textContent=near?(near.kind==='memory'?'Здесь небольшое воспоминание о нас':'Можно рассмотреть ещё раз'):'Котик, эта галерея для тебя';
       if(next===gates.length&&x>=4770&&!finished){finished=true;pause();onFinish();return;}
     }
     draw();raf=requestAnimationFrame(frame);
